@@ -1,0 +1,94 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+*.so
+*.pyd
+
+# Virtual environments
+venv/
+.venv/
+virtualenv/
+env/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# W&B local runs
+wandb/
+wandb-*.log
+
+# Checkpoints and large files
+checkpoints/
+checkpoint-*/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+model_cache/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs
+logs/
+*.log
+tensorboard_logs/
+
+# Coverage reports
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+.coverage.lcov
+
+# Pytest
+.pytest_cache/
+__pycache__/
+
+# Mypy
+.mypy_cache/
+.mypy_cache/**
+.dmypy.json
+
+# Black
+black_cache/
+
+# Config local overrides
+config/local_override.yaml
+
+# Docker
+.dockerignore
+
+# Data artifacts
+data/raw/
+data/processed/
+data/interim/
+
+# Test outputs
+test_outputs/
+
+# macOS specific
+.DS_Store
+.AppleDouble
+.LSOverride

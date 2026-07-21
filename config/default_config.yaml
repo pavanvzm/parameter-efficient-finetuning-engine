@@ -1,0 +1,261 @@
+# =============================================================================
+# Default Configuration for Parameter-Efficient Fine-Tuning Engine
+# =============================================================================
+# All values can be overridden via:
+#   1. Model-specific config files in config/model_configs/
+#   2. Environment variables (prefix: PEFT_)
+#   3. CLI arguments (highest priority)
+# =============================================================================
+
+# --- General ---
+project:
+  name: "peft-finetuning"
+  output_dir: "./outputs/"
+  seed: 42
+  log_level: "INFO"
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+
+# --- Model Configuration ---
+model:
+  # Base model to fine-tune. Supports HuggingFace Hub IDs or local paths.
+  model_id: "meta-llama/Llama-2-7b-hf"
+  # Model type for loading optimizations: "llama", "mistral", "gemma", "falcon", "mixtral"
+  model_type: "llama"
+  # Tokenizer configuration
+  tokenizer:
+    padding_side: "right"
+    truncation_side: "right"
+    max_length: 2048
+    add_eos_token: true
+    add_bos_token: true
+    use_fast: true
+  # Trust remote code for custom architectures
+  trust_remote_code: false
+  # Gradient checkpointing to reduce memory
+  gradient_checkpointing: true
+
+# --- PEFT Configuration ---
+peft:
+  # PEFT method: "lora", "qlora", "adalora", "prefix_tuning"
+  method: "qlora"
+  # LoRA-specific parameters
+  lora:
+    r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    # Target modules to apply LoRA. Auto-detected if empty.
+    target_modules: null
+    bias: "none"
+    task_type: "CAUSAL_LM"
+    # LoRA modules to exclude
+    modules_to_save: null
+    # Layer normalization modules to train
+    layers_to_transform: null
+    fan_in_fan_out: false
+    enable_lora: null
+    # Merge adapter weights into base model after training
+    merge_adapters: false
+  # AdaLoRA-specific parameters
+  adalora:
+    init_r: 12
+    target_r: 8
+    beta1: 0.85
+    beta2: 0.85
+    tfinal: 0
+    deltaT: 10
+    oracle_setting: null
+    orth_reg_weight: 0.5
+  # Prefix Tuning parameters
+  prefix_tuning:
+    num_virtual_tokens: 20
+    prefix_projection: true
+    encoder_hidden_size: 512
+    prefix_dropout: 0.1
+
+# --- Quantization Configuration ---
+quantization:
+  # Quantization type: "4bit", "8bit", "none"
+  type: "4bit"
+  bitsandbytes:
+    load_in_4bit: true
+    load_in_8bit: false
+    bnb_4bit_compute_dtype: "bfloat16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: true
+    bnb_4bit_quant_storage_dtype: "uint8"
+    # 8-bit specific
+    llm_int8_threshold: 6.0
+    llm_int8_has_fp16_weight: false
+    llm_int8_skip_modules: null
+
+# --- Unsloth Optimization ---
+unsloth:
+  enabled: true
+  # Unsloth-specific optimizations
+  use_gradient_checkpointing: true
+  # Enable fast inference with Unsloth's optimized kernels
+  fast_inference: true
+  # Maximum sequence length for Unsloth patching
+  max_seq_length: 2048
+
+# --- Training Configuration ---
+training:
+  # Output
+  output_dir: "./outputs/"
+  run_name: null
+  # Batch sizes
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4
+  # Learning rate
+  learning_rate: 2.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  warmup_steps: 100
+  # Optimization
+  optimizer: "adamw_torch"
+  weight_decay: 0.01
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+  max_grad_norm: 1.0
+  # Precision
+  fp16: false
+  bf16: true
+  tf32: true
+  # Epochs / steps
+  num_train_epochs: 3
+  max_steps: -1
+  # Evaluation
+  evaluation_strategy: "steps"
+  eval_steps: 500
+  eval_accumulation_steps: null
+  # Logging
+  logging_strategy: "steps"
+  logging_steps: 10
+  report_to: ["wandb"]
+  # Checkpointing
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 3
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+  # Early stopping
+  early_stopping_patience: 3
+  early_stopping_threshold: 0.01
+  # Distributed training
+  ddp_find_unused_parameters: null
+  ddp_bucket_cap_mb: null
+  ddp_broadcast_buffers: null
+  local_rank: -1
+  deepspeed: null
+  fsdp: null
+  fsdp_config: null
+  # Data loading
+  dataloader_num_workers: 4
+  dataloader_pin_memory: true
+  dataloader_drop_last: false
+  group_by_length: false
+  length_column: "length"
+  packing: false
+  # Resuming
+  resume_from_checkpoint: null
+
+# --- Data Configuration ---
+data:
+  # Dataset source: path to local file, HF dataset ID, or "auto"
+  train_file: null
+  validation_file: null
+  test_file: null
+  dataset_id: "yahma/alpaca-cleaned"
+  dataset_config: null
+  dataset_split: "train"
+  validation_split: "validation"
+  test_split: "test"
+  # Dataset format: "alpaca", "chatml", "sharegpt", "json", "csv", "parquet"
+  format: "alpaca"
+  # Column mappings for different formats
+  columns:
+    instruction: "instruction"
+    input: "input"
+    output: "output"
+    system: "system"
+    history: "history"
+    text: "text"
+    messages: "messages"
+  # Preprocessing
+  max_train_samples: null
+  max_eval_samples: null
+  preprocessing_num_workers: 4
+  # Packing / chunking
+  block_size: null
+  streaming: false
+  shuffle_buffer_size: 10000
+
+# --- W&B Logging ---
+wandb:
+  enabled: true
+  project: "peft-finetuning-engine"
+  entity: null
+  run_name: null
+  tags: []
+  notes: null
+  log_model: "all"
+  watch_model: false
+  mode: "online"
+  magic: false
+
+# --- Evaluation ---
+evaluation:
+  # Metrics to compute
+  metrics:
+    - "perplexity"
+    - "bleu"
+    - "rouge"
+  # Generation config for evaluation
+  generation:
+    max_new_tokens: 256
+    do_sample: true
+    temperature: 0.7
+    top_p: 0.9
+    top_k: 50
+    repetition_penalty: 1.1
+    num_beams: 1
+  # Benchmark datasets for evaluation
+  benchmarks:
+    mmlu: false
+    gsm8k: false
+    humaneval: false
+
+# --- API Server ---
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 1
+  max_batch_size: 8
+  model_cache_ttl: 3600
+  request_timeout: 120
+  # Rate limiting
+  max_requests_per_minute: 60
+  # Streaming
+  streaming_enabled: true
+  # Security
+  api_key_required: false
+  cors_origins: ["*"]
+
+# --- Hardware / Resource Limits ---
+hardware:
+  # GPU configuration
+  gpu_memory_utilization: 0.9
+  # CPU fallback if no GPU
+  fallback_to_cpu: false
+  # Memory profiling
+  profile_memory: false
+  # NCCL optimizations
+  nccl:
+    timeout: 600
+    debug: false
+    block_timeout: 0
